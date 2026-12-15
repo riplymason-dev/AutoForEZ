@@ -5,7 +5,7 @@ const I18N = {
   ru: {
     openFolder: "Открыть папку", addFiles: "Добавить файлы", outFolder: "Куда сохранять", about: "О программе",
     scans: "Сканы", clearList: "Очистить список", emptyTitle: "Откройте папку со сканами",
-    emptyText: "AUTOFOREZ находит каждое фото на отсканированном листе, выравнивает его и срезает белую рамку.",
+    emptyText: "Сама находит фотографии на скане или снимке, выравнивает их и сохраняет каждую отдельным файлом с новым именем.",
     addFrame: "Добавить рамку", delFrame: "Удалить рамку", redetect: "Найти заново",
     editHint: "Тяните за углы, чтобы поправить рамку, внутри — чтобы сдвинуть. Delete удаляет выбранную рамку.",
     settings: "Настройки", sensitivity: "Чувствительность",
@@ -30,7 +30,7 @@ const I18N = {
   en: {
     openFolder: "Open folder", addFiles: "Add files", outFolder: "Output folder", about: "About",
     scans: "Scans", clearList: "Clear list", emptyTitle: "Open a folder with scans",
-    emptyText: "AUTOFOREZ finds every photo on a scanned sheet, straightens it and trims the white border.",
+    emptyText: "Automatically finds the photos on a scan or camera shot, straightens them and saves each one as a separate file under its own new name.",
     addFrame: "Add frame", delFrame: "Delete frame", redetect: "Detect again",
     editHint: "Drag corners to fix a frame, drag inside to move it. Delete removes the selected frame.",
     settings: "Settings", sensitivity: "Sensitivity",
