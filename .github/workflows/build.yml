@@ -12,9 +12,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with: { go-version: "1.22" }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version: "1.22", cache: false }
       - run: go mod tidy
       - run: go test ./core ./internal/...
       - name: Build
@@ -23,7 +23,7 @@ jobs:
           VER=$(sed -n 's/.*Version *= *"\([0-9.]*\)".*/\1/p' internal/server/server.go | head -1)
           echo "VER=$VER" >> "$GITHUB_ENV"
           go build -trimpath -ldflags "-H windowsgui -s -w" -o "AUTOFOREZ-$VER.exe" ./cmd/autoforez
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: AUTOFOREZ-windows, path: "AUTOFOREZ-*.exe" }
 
       # Автоматический релиз: версия берётся из internal/server/server.go (const Version).
