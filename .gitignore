@@ -1,0 +1,7 @@
+*.exe
+*.syso
+dist/
+.idea/
+.vscode/
+*.log
+AUTOFOREZ/
