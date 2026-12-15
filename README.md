@@ -18,7 +18,7 @@ each one as a separate file. Works offline. Developer: **ARTEZ WEB Custom**.
 Repository: https://github.com/riplymason-dev/AutoForEZ
 
 ## Build / Сборка
-Install [Go](https://go.dev/dl/) 1.22+, then run `build.bat` (or `go build -ldflags "-H windowsgui -s -w" -o AUTOFOREZ.exe ./cmd/autoforez`).
+Install [Go](https://go.dev/dl/) 1.22+, then run `build.bat` (or `go build -ldflags "-H windowsgui -s -w" -o AUTOFOREZ-2.04.exe ./cmd/autoforez`; build.bat names the file with the current version).
 A ready `AUTOFOREZ.exe` is built by GitHub Actions on every push (Actions → build → artifact; tags `v*` publish a release).
 
 Console mode: `go build -o autoforez-cli.exe ./cmd/autoforez` then `autoforez-cli.exe -cli "C:\scans"`.
