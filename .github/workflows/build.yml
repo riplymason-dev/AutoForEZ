@@ -2,9 +2,12 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write   # нужно, чтобы создавать теги и релизы
+
 jobs:
   build:
     runs-on: windows-latest
@@ -13,10 +16,30 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version: "1.22" }
       - run: go mod tidy
-      - run: go test ./core
-      - run: go build -trimpath -ldflags "-H windowsgui -s -w" -o AUTOFOREZ.exe ./cmd/autoforez
+      - run: go test ./core ./internal/...
+      - name: Build
+        shell: bash
+        run: |
+          VER=$(sed -n 's/.*Version *= *"\([0-9.]*\)".*/\1/p' internal/server/server.go | head -1)
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          go build -trimpath -ldflags "-H windowsgui -s -w" -o "AUTOFOREZ-$VER.exe" ./cmd/autoforez
       - uses: actions/upload-artifact@v4
-        with: { name: AUTOFOREZ-windows, path: AUTOFOREZ.exe }
-      - if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with: { files: AUTOFOREZ.exe }
+        with: { name: AUTOFOREZ-windows, path: "AUTOFOREZ-*.exe" }
+
+      # Автоматический релиз: версия берётся из internal/server/server.go (const Version).
+      # Если тега vX.YY ещё нет — создаётся тег и релиз с AUTOFOREZ-X.YY.exe.
+      # Чтобы выпустить новую версию, достаточно поднять Version и сделать push в main.
+      - name: Release new version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$VER" ]; then echo "version not found"; exit 1; fi
+          TAG="v$VER"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists - skipping"
+          else
+            gh release create "$TAG" "AUTOFOREZ-$VER.exe" --target "$GITHUB_SHA" \
+              --title "AUTOFOREZ $VER" --generate-notes
+          fi

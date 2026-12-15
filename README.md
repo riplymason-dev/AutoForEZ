@@ -19,7 +19,7 @@ Repository: https://github.com/riplymason-dev/AutoForEZ
 
 ## Build / Сборка
 Install [Go](https://go.dev/dl/) 1.22+, then run `build.bat` (or `go build -ldflags "-H windowsgui -s -w" -o AUTOFOREZ-2.04.exe ./cmd/autoforez`; build.bat names the file with the current version).
-A ready `AUTOFOREZ.exe` is built by GitHub Actions on every push (Actions → build → artifact; tags `v*` publish a release).
+A ready `AUTOFOREZ.exe` is built by GitHub Actions on every push (Actions → build → artifact; a new `Version` in code publishes a release automatically).
 
 Console mode: `go build -o autoforez-cli.exe ./cmd/autoforez` then `autoforez-cli.exe -cli "C:\scans"`.
 
