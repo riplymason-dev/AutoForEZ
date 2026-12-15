@@ -28,7 +28,7 @@ import (
 var webFS embed.FS
 
 // Version — версия программы.
-const Version = "2.01"
+const Version = "2.02"
 
 // RepoURL — страница проекта (единственная ссылка, которую программа открывает в браузере).
 const RepoURL = "https://github.com/riplymason-dev/AutoForEZ"
