@@ -113,3 +113,8 @@ func LaunchWindow(url, profileDir string) error {
 }
 
 var ErrNoDialog = errors.New("dialog unavailable")
+
+// OpenURL открывает ссылку в браузере по умолчанию.
+func OpenURL(u string) error {
+	return exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+}

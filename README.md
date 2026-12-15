@@ -15,6 +15,8 @@ each one as a separate file. Works offline. Developer: **ARTEZ WEB Custom**.
 - Frame editor: drag corners, add or delete frames / ручная правка рамок
 - JPG, PNG, TIFF; batch processing; RU/EN; dark and light theme
 
+Repository: https://github.com/riplymason-dev/AutoForEZ
+
 ## Build / Сборка
 Install [Go](https://go.dev/dl/) 1.22+, then run `build.bat` (or `go build -ldflags "-H windowsgui -s -w" -o AUTOFOREZ.exe ./cmd/autoforez`).
 A ready `AUTOFOREZ.exe` is built by GitHub Actions on every push (Actions → build → artifact; tags `v*` publish a release).

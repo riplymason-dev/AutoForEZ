@@ -29,3 +29,5 @@ func LaunchWindow(url, profileDir string) error {
 	}
 	return errors.New("no browser")
 }
+
+func OpenURL(u string) error { return nil }

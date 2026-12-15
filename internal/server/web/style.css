@@ -91,3 +91,4 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .about-c{font-size:12px;color:var(--muted);margin:0}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);padding:10px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20;max-width:70vw}
 ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+.about-l a{color:var(--accent);text-decoration:none}.about-l a:hover{text-decoration:underline}

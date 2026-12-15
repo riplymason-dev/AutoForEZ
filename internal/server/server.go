@@ -28,7 +28,10 @@ import (
 var webFS embed.FS
 
 // Version — версия программы.
-const Version = "2.00"
+const Version = "2.01"
+
+// RepoURL — страница проекта (единственная ссылка, которую программа открывает в браузере).
+const RepoURL = "https://github.com/riplymason-dev/AutoForEZ"
 
 type Server struct {
 	token    string
@@ -121,6 +124,10 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/job", s.hJob)
 	s.mux.HandleFunc("/api/cancel", s.hCancel)
 	s.mux.HandleFunc("/api/open", s.hOpen)
+	s.mux.HandleFunc("/api/open-repo", func(w http.ResponseWriter, r *http.Request) {
+		platform.OpenURL(RepoURL)
+		writeJSON(w, map[string]bool{"ok": true})
+	})
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
@@ -141,7 +148,7 @@ func (s *Server) hPing(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) hInfo(w http.ResponseWriter, r *http.Request) {
 	home, _ := os.UserHomeDir()
-	writeJSON(w, map[string]any{"version": Version, "home": home})
+	writeJSON(w, map[string]any{"version": Version, "home": home, "repo": RepoURL})
 }
 
 type pathReq struct {

@@ -377,6 +377,7 @@ function bind() {
   $("btnLang").onclick = () => { S.lang = S.lang === "ru" ? "en" : "ru"; store.set("lang", S.lang); applyLang(); };
   $("btnTheme").onclick = () => { S.theme = S.theme === "dark" ? "light" : "dark"; store.set("theme", S.theme); applyTheme(); };
   $("btnAbout").onclick = () => { $("modal").hidden = false; };
+  $("repoLink").onclick = e => { e.preventDefault(); api("open-repo"); };
   $("modalClose").onclick = () => { $("modal").hidden = true; };
   $("modal").onclick = e => { if (e.target === $("modal")) $("modal").hidden = true; };
   $("sens").oninput = e => { S.p.thresh = threshFromSens(+e.target.value); settingsChanged(true); };
