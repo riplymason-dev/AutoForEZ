@@ -18,6 +18,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"autoforez/core"
@@ -28,7 +29,7 @@ import (
 var webFS embed.FS
 
 // Version — версия программы.
-const Version = "2.02"
+const Version = "2.03"
 
 // RepoURL — страница проекта (единственная ссылка, которую программа открывает в браузере).
 const RepoURL = "https://github.com/riplymason-dev/AutoForEZ"
@@ -39,6 +40,7 @@ type Server struct {
 	mux      *http.ServeMux
 
 	mu       sync.Mutex
+	busy     atomic.Int32 // >0, пока идёт обработка или открыт системный диалог
 	lastPing time.Time
 	pinged   bool
 
@@ -81,7 +83,12 @@ func (s *Server) watchdog() {
 		idle := time.Since(s.lastPing)
 		pinged := s.pinged
 		s.mu.Unlock()
-		if (pinged && idle > 12*time.Second) || (!pinged && idle > 120*time.Second) {
+		// Окно в фоне/свёрнутое браузер может надолго «усыплять» (таймеры страницы замедляются),
+		// поэтому ждём долго и не выходим, пока идёт работа или открыт диалог.
+		if s.busy.Load() > 0 {
+			continue
+		}
+		if (pinged && idle > 90*time.Second) || (!pinged && idle > 180*time.Second) {
 			os.Exit(0)
 		}
 	}
@@ -159,6 +166,8 @@ type pathReq struct {
 func (s *Server) hPickFolder(w http.ResponseWriter, r *http.Request) {
 	var q pathReq
 	readJSON(r, &q)
+	s.busy.Add(1)
+	defer s.busy.Add(-1)
 	p, _ := platform.PickFolder(q.Title, q.Path)
 	writeJSON(w, map[string]string{"path": p})
 }
@@ -166,6 +175,8 @@ func (s *Server) hPickFolder(w http.ResponseWriter, r *http.Request) {
 func (s *Server) hPickFiles(w http.ResponseWriter, r *http.Request) {
 	var q pathReq
 	readJSON(r, &q)
+	s.busy.Add(1)
+	defer s.busy.Add(-1)
 	ps, _ := platform.PickFiles(q.Title, q.Path)
 	var files []fileInfo
 	for _, p := range ps {

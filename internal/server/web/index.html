@@ -101,6 +101,14 @@
         <div class="seg" id="segTrim"><button data-v="2" data-i18n="trimNormal">Normal</button><button data-v="8" data-i18n="trimMore">More</button><button data-v="16" data-i18n="trimMax">Max</button></div>
       </div>
       <div class="field">
+        <div class="flabel"><span data-i18n="fileNames">File names</span></div>
+        <select id="tplPreset" class="inp"></select>
+        <input type="text" id="tplInput" class="inp" spellcheck="false" maxlength="100">
+        <div class="startrow" id="startRow"><span data-i18n="startFrom">Counter starts at</span><input type="number" id="tplStart" class="inp num" min="0" max="999999" step="1"></div>
+        <p class="fhelp"><span data-i18n="example">Example:</span> <b id="tplPreview"></b></p>
+        <p class="fhelp" data-i18n="tplHelp"></p>
+      </div>
+      <div class="field">
         <div class="flabel"><span data-i18n="format">Format</span></div>
         <div class="seg" id="segFmt"><button data-v="jpg">JPG</button><button data-v="png">PNG</button><button data-v="tif">TIFF</button></div>
       </div>

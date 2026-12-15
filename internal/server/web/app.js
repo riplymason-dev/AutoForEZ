@@ -10,6 +10,10 @@ const I18N = {
     editHint: "Тяните за углы, чтобы поправить рамку, внутри — чтобы сдвинуть. Delete удаляет выбранную рамку.",
     settings: "Настройки", sensitivity: "Чувствительность",
     sensHelp: "Выше — находит более бледные фото, ниже — лучше разделяет близкие.",
+    fileNames: "Имена файлов", startFrom: "Сквозной счётчик с", example: "Пример:",
+    tplHelp: "{name} — имя скана, {n} — номер на скане, {N} — сквозной номер, {date} — дата. Цифры задают нули: {n:3} → 001.",
+    tplScan: "Имя скана + номер на скане", tplSeq: "Сквозная нумерация", tplDate: "Дата + сквозная нумерация", tplCustom: "Свой шаблон…",
+    connLost: "Нет связи с программой. Закройте окно и запустите AUTOFOREZ заново.",
     trimBorder: "Срезать белую рамку", splitTouch: "Разделять слипшиеся фото", subfolders: "Подпапка для каждого скана",
     extraTrim: "Доп. срез по краю", trimNormal: "Обычный", trimMore: "Больше", trimMax: "Максимум",
     format: "Формат", quality: "Качество JPG", resetSettings: "Сбросить настройки",
@@ -31,6 +35,10 @@ const I18N = {
     editHint: "Drag corners to fix a frame, drag inside to move it. Delete removes the selected frame.",
     settings: "Settings", sensitivity: "Sensitivity",
     sensHelp: "Higher finds paler photos, lower separates close photos better.",
+    fileNames: "File names", startFrom: "Overall counter starts at", example: "Example:",
+    tplHelp: "{name} = scan name, {n} = number on the scan, {N} = overall number, {date} = date. A digit pads zeros: {n:3} → 001.",
+    tplScan: "Scan name + number on scan", tplSeq: "Overall numbering", tplDate: "Date + overall numbering", tplCustom: "Custom template…",
+    connLost: "Lost connection to the program. Close the window and start AUTOFOREZ again.",
     trimBorder: "Trim white border", splitTouch: "Split touching photos", subfolders: "Subfolder per scan",
     extraTrim: "Extra edge trim", trimNormal: "Normal", trimMore: "More", trimMax: "Max",
     format: "Format", quality: "JPG quality", resetSettings: "Reset settings",
@@ -46,7 +54,7 @@ const I18N = {
   }
 };
 
-const DEFAULTS = { thresh: 40, border: true, split: true, subfolders: false, inset: 2, format: "jpg", quality: 95 };
+const DEFAULTS = { thresh: 40, border: true, split: true, subfolders: false, inset: 2, format: "jpg", quality: 95, tpl: "{name}_{n:2}", start: 1 };
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("af." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -76,6 +84,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll("[data-i18n-title]").forEach(e => { e.title = t(e.dataset.i18nTitle); });
   $("langLabel").textContent = S.lang.toUpperCase();
+  syncNaming();
   renderAll();
 }
 function applyTheme() {
@@ -89,11 +98,34 @@ const threshFromSens = s => Math.round(80 - 0.7 * s);
 function syncSettings() {
   const p = S.p;
   $("sens").value = sensFromThresh(p.thresh); $("sensVal").textContent = sensFromThresh(p.thresh);
+  syncNaming();
   $("swBorder").checked = p.border; $("swSplit").checked = p.split; $("swSub").checked = p.subfolders;
   $("quality").value = p.quality; $("qVal").textContent = p.quality;
   document.querySelectorAll("#segTrim button").forEach(b => b.classList.toggle("on", +b.dataset.v === p.inset));
   document.querySelectorAll("#segFmt button").forEach(b => b.classList.toggle("on", b.dataset.v === p.format));
   $("qField").hidden = p.format !== "jpg";
+}
+const PRESETS = [["tplScan", "{name}_{n:2}"], ["tplSeq", "photo_{N:4}"], ["tplDate", "{date}_{N:4}"]];
+function tplExample(tpl, n, N, stem) {
+  const out = (tpl.trim() || "{name}_{n:2}").replace(/\{(name|n|N|date)(?::(\d{1,2}))?\}/g, (m, k, w) => {
+    const pad = v => String(v).padStart(+w || 0, "0");
+    return k === "name" ? stem : k === "n" ? pad(n) : k === "N" ? pad(N) : new Date().toISOString().slice(0, 10);
+  }).replace(/[<>:"\/\\|?*]/g, "_").trim().replace(/^[. ]+|[. ]+$/g, "");
+  return out || stem + "_" + String(n).padStart(2, "0");
+}
+function syncNaming() {
+  const sel = $("tplPreset");
+  const cur = PRESETS.find(x => x[1] === S.p.tpl);
+  sel.innerHTML = PRESETS.map(x => `<option value="${x[1]}">${t(x[0])}</option>`).join("") + `<option value="">${t("tplCustom")}</option>`;
+  sel.value = cur ? cur[1] : "";
+  if (document.activeElement !== $("tplInput")) $("tplInput").value = S.p.tpl;
+  $("tplStart").value = S.p.start;
+  $("startRow").hidden = !/\{N(:\d+)?\}/.test(S.p.tpl);
+  const f = S.files[S.cur] || S.files[0];
+  const stem = f ? f.name.replace(/\.[^.]*$/, "") : "scan";
+  const ext = { jpg: ".jpg", png: ".png", tif: ".tif" }[S.p.format] || ".jpg";
+  const s0 = Math.max(0, parseInt(S.p.start) || 0);
+  $("tplPreview").textContent = [1, 2].map(i => tplExample(S.p.tpl, i, s0 + i - 1, stem) + ext).join(", ") + ", …";
 }
 const apiParams = () => ({ thresh: S.p.thresh, minArea: 0.8, inset: S.p.inset, quality: S.p.quality, border: S.p.border, split: S.p.split });
 let reTimer = 0;
@@ -197,6 +229,7 @@ function setLoading(v) { $("loading").hidden = !v; }
 function selectFile(i) {
   S.cur = i; S.sel = -1;
   const f = S.files[i];
+  syncNaming();
   renderList(); renderViewer();
   if (f && !f.quads) { S.queue = S.queue.filter(x => x !== i); ensureDetect(i, true); }
 }
@@ -322,7 +355,7 @@ async function run() {
   items.forEach(f => { f.status = "idle"; });
   const r = await api("process", {
     items: items.map(f => ({ path: f.path, quads: f.edited ? f.quads : null })),
-    outDir: S.outDir, format: S.p.format, subfolders: S.p.subfolders, params: apiParams()
+    outDir: S.outDir, format: S.p.format, subfolders: S.p.subfolders, template: S.p.tpl, start: parseInt(S.p.start) || 0, params: apiParams()
   });
   if (r.error) return toast(r.error);
   S.job = { id: r.id, items };
@@ -383,6 +416,9 @@ function bind() {
   $("sens").oninput = e => { S.p.thresh = threshFromSens(+e.target.value); settingsChanged(true); };
   $("swBorder").onchange = e => { S.p.border = e.target.checked; settingsChanged(true); };
   $("swSplit").onchange = e => { S.p.split = e.target.checked; settingsChanged(true); };
+  $("tplPreset").onchange = e => { if (e.target.value) { S.p.tpl = e.target.value; settingsChanged(false); } else $("tplInput").focus(); };
+  $("tplInput").oninput = e => { S.p.tpl = e.target.value; settingsChanged(false); };
+  $("tplStart").oninput = e => { S.p.start = Math.max(0, parseInt(e.target.value) || 0); store.set("params", S.p); syncNaming(); };
   $("swSub").onchange = e => { S.p.subfolders = e.target.checked; settingsChanged(false); };
   $("quality").oninput = e => { S.p.quality = +e.target.value; settingsChanged(false); };
   document.querySelectorAll("#segTrim button").forEach(b => b.onclick = () => { S.p.inset = +b.dataset.v; settingsChanged(true); });
@@ -401,7 +437,8 @@ function bind() {
 async function init() {
   bind(); applyTheme(); syncSettings(); applyLang();
   const info = await api("info"); $("verText").textContent = info.version;
-  const ping = () => fetch("api/ping", { method: "POST" }).catch(() => { });
+  let fails = 0;
+  const ping = () => fetch("api/ping", { method: "POST" }).then(() => { fails = 0; }).catch(() => { if (++fails === 3) toast(t("connLost"), 600000); });
   ping(); setInterval(ping, 2000);
 }
 init();

@@ -33,6 +33,10 @@ const psOwner = `Add-Type -AssemblyName System.Windows.Forms
 $top = New-Object System.Windows.Forms.Form
 $top.TopMost = $true
 $top.StartPosition = 'CenterScreen'
+$top.ShowInTaskbar = $false
+$top.Opacity = 0
+$top.Show()
+$top.Activate()
 `
 
 // PickFolder показывает системный диалог выбора папки. Пустая строка — отмена.
@@ -108,7 +112,10 @@ func LaunchWindow(url, profileDir string) error {
 	_ = os.MkdirAll(profileDir, 0o755)
 	cmd := exec.Command(exe, "--app="+url, "--user-data-dir="+profileDir,
 		"--window-size=1320,860", "--no-first-run", "--no-default-browser-check",
-		"--disable-features=Translate,msEdgeSidebar")
+		"--disable-features=Translate,msEdgeSidebar",
+		// не усыплять страницу, когда окно свёрнуто или перекрыто (иначе пинги замирают)
+		"--disable-background-timer-throttling", "--disable-renderer-backgrounding",
+		"--disable-backgrounding-occluded-windows")
 	return cmd.Start()
 }
 

@@ -41,6 +41,8 @@ func (s *Server) hProcess(w http.ResponseWriter, r *http.Request) {
 		OutDir     string     `json:"outDir"`
 		Format     string     `json:"format"` // jpg | png | tif
 		Subfolders bool       `json:"subfolders"`
+		Template   string     `json:"template"` // шаблон имени, см. buildName
+		Start      int        `json:"start"`    // с какого числа считать {N}
 		Params     paramsJSON `json:"params"`
 	}
 	if err := readJSON(r, &q); err != nil || len(q.Items) == 0 || q.OutDir == "" {
@@ -65,7 +67,13 @@ func (s *Server) hProcess(w http.ResponseWriter, r *http.Request) {
 	s.jobs.mu.Unlock()
 	P := q.Params.core()
 
+	if q.Start < 0 {
+		q.Start = 0
+	}
+	naming := &namer{tpl: q.Template, next: q.Start, date: today(), used: map[string]bool{}}
+	s.busy.Add(1)
 	go func() {
+		defer s.busy.Add(-1)
 		set := func(f func()) { s.jobs.mu.Lock(); f(); s.jobs.mu.Unlock() }
 		for _, it := range q.Items {
 			var stop bool
@@ -74,7 +82,7 @@ func (s *Server) hProcess(w http.ResponseWriter, r *http.Request) {
 				set(func() { js.Status = "canceled" })
 				return
 			}
-			n, err := processOne(it, q.OutDir, ext, q.Subfolders, P)
+			n, err := processOne(it, q.OutDir, ext, q.Subfolders, P, naming)
 			set(func() {
 				js.Done++
 				js.Photos += n
@@ -89,7 +97,27 @@ func (s *Server) hProcess(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]string{"id": js.ID})
 }
 
-func processOne(it jobItem, outDir, ext string, sub bool, P core.Params) (int, error) {
+// namer выдаёт уникальные имена файлов в рамках одного запуска.
+type namer struct {
+	tpl  string
+	next int
+	date string
+	used map[string]bool
+}
+
+func (m *namer) name(dir, stem string, n int, ext string) string {
+	base := buildName(m.tpl, stem, n, m.next, m.date)
+	m.next++
+	name := base
+	for i := 2; m.used[strings.ToLower(filepath.Join(dir, name+ext))]; i++ {
+		name = fmt.Sprintf("%s (%d)", base, i)
+	}
+	full := filepath.Join(dir, name+ext)
+	m.used[strings.ToLower(full)] = true
+	return full
+}
+
+func processOne(it jobItem, outDir, ext string, sub bool, P core.Params, nm *namer) (int, error) {
 	img, err := core.Load(it.Path)
 	if err != nil {
 		return 0, err
@@ -109,7 +137,7 @@ func processOne(it jobItem, outDir, ext string, sub bool, P core.Params) (int, e
 	}
 	for i, q := range quads {
 		out := core.Extract(img, q, d, P)
-		name := filepath.Join(dir, fmt.Sprintf("%s_%02d%s", stem, i+1, ext))
+		name := nm.name(dir, stem, i+1, ext)
 		if err := core.Save(out, name, P.Quality); err != nil {
 			return i, err
 		}

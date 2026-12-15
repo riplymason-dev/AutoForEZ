@@ -7,7 +7,9 @@ import (
 	"testing"
 )
 
-func fill(img *image.RGBA, r image.Rectangle, c color.RGBA) { draw.Draw(img, r, &image.Uniform{c}, image.Point{}, draw.Src) }
+func fill(img *image.RGBA, r image.Rectangle, c color.RGBA) {
+	draw.Draw(img, r, &image.Uniform{c}, image.Point{}, draw.Src)
+}
 
 // Лист А4 (150 dpi) с тремя «фото»: два рядом с зазором 6 px и одно ниже.
 func TestDetectSeparatesCloseRects(t *testing.T) {
