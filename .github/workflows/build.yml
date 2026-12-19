@@ -24,7 +24,7 @@ jobs:
           echo "VER=$VER" >> "$GITHUB_ENV"
           go build -trimpath -ldflags "-H windowsgui -s -w" -o "AUTOFOREZ-$VER.exe" ./cmd/autoforez
       - uses: actions/upload-artifact@v5
-        with: { name: AUTOFOREZ-windows, path: "AUTOFOREZ-*.exe" }
+        with: { name: AUTOFOREZ-windows, path: "AUTOFOREZ-*.exe", retention-days: 7 }
 
       # Автоматический релиз: версия берётся из internal/server/server.go (const Version).
       # Если тега vX.YY ещё нет — создаётся тег и релиз с AUTOFOREZ-X.YY.exe.
